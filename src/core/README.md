@@ -30,3 +30,7 @@ All energy fields must be finite, nonnegative numbers. The starting charge canno
 For each step, served plus unserved energy equals demand. Starting storage plus production and imports equals ending storage plus served, exported and curtailed energy. Allow for floating-point rounding when using fractional Wh.
 
 The model assumes lossless storage, unlimited charge and discharge rates, and unlimited grid exchange when connected. It omits network constraints, tariffs and battery aging. Use it for teaching and game prototypes.
+
+## License
+
+The simulation code and example are available under the [MIT License](LICENSE). The package contains no game media.

@@ -1,6 +1,7 @@
 {
   "name": "@efongue/energyflux-core",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Balance production, storage and demand for one energy simulation interval",
   "type": "module",
   "exports": {
