@@ -1,0 +1,17 @@
+{
+  "name": "@efongue/energyflux-core",
+  "version": "0.1.0",
+  "description": "Balance production, storage and demand for one energy simulation interval",
+  "type": "module",
+  "exports": {
+    "types": "./dist/dispatch.d.ts",
+    "import": "./dist/dispatch.js"
+  },
+  "files": ["dist/dispatch.js", "dist/dispatch.d.ts", "dispatch.ts", "example.mjs"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/efongue/energyflux.git",
+    "directory": "src/core"
+  },
+  "private": true
+}

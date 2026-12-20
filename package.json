@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test test/*.test.mjs",
+    "pack:core": "tsc --ignoreConfig --strict --skipLibCheck --types node --target es2022 --module nodenext --declaration --outDir src/core/dist src/core/dispatch.ts && npm pack ./src/core"
   },
   "dependencies": {
     "framer-motion": "^12.40.0",
