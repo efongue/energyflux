@@ -45,3 +45,9 @@ node "$demo/node_modules/@efongue/energyflux-core/example.mjs"
 ```
 
 See the [API guide](src/core/README.md) for units, assumptions and input errors.
+
+## License
+
+The [MIT License](LICENSE) covers all original EnergyFlux code, including the game, simulation engine, examples, tests and build scripts.
+
+Media assets are excluded from this grant. These include the soundtrack (MP3 and WAV), its composition notes, the SVG icon and other artwork. Obtain separate permission before redistributing them. Third-party components retain their own licenses.
