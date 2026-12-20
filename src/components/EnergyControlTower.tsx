@@ -31,6 +31,7 @@ import {
 } from 'lucide-react'
 import { PixiEnergyNetwork } from './PixiEnergyNetwork'
 import type { PixiEnergyFlow } from './PixiEnergyNetwork'
+import { dispatch } from '../core/dispatch'
 import { formatCompactUnit, formatEnergy, formatEnergyRate, formatSignedEnergyRate } from '../utils/energyUnits'
 import backgroundMusicUrl from '../../flux_energie_incremental_loop.mp3'
 
@@ -2168,20 +2169,15 @@ export function EnergyControlTower() {
   const mapConsumerMarketFlows = mapConsumerCentralFlows.market
   const effectiveFlowPerfLevel: FlowPerformanceLevel = isPerformanceMode ? 'minimal' : flowPerfLevel
   const storageFlowRate = useMemo(() => {
-    const rawStorageFlowRate = totalPassivePowerRate - totalPowerConsumption
-    const availableToChargePerMinute = Math.max(0, storageCapacity - displayWatts) / SIMULATED_MINUTES_PER_TICK
-    const availableToDischargePerMinute = displayWatts / SIMULATED_MINUTES_PER_TICK
-
-    if (rawStorageFlowRate > 0) {
-      return Math.min(rawStorageFlowRate, availableToChargePerMinute)
-    }
-
-    if (rawStorageFlowRate < 0) {
-      return -Math.min(-rawStorageFlowRate, availableToDischargePerMinute)
-    }
-
-    return 0
-  }, [displayWatts, storageCapacity, totalPassivePowerRate, totalPowerConsumption])
+    const next = dispatch({
+      productionWh: totalPassivePowerRate * SIMULATED_MINUTES_PER_TICK,
+      demandWh: totalPowerConsumption * SIMULATED_MINUTES_PER_TICK,
+      storedWh: displayWatts,
+      capacityWh: storageCapacity,
+      gridConnected: isMarketUnlocked,
+    })
+    return (next.storedWh - displayWatts) / SIMULATED_MINUTES_PER_TICK
+  }, [displayWatts, storageCapacity, totalPassivePowerRate, totalPowerConsumption, isMarketUnlocked])
   const flowParticleCaps = useMemo<Record<string, number>>(() => {
     const baseGlobalBudget = isPerformanceMode ? FLOW_PARTICLE_GLOBAL_BUDGET_LOW_PERF : FLOW_PARTICLE_GLOBAL_BUDGET
     const adaptiveGlobalBudget = Math.max(24, Math.floor(baseGlobalBudget * FLOW_PERF_BUDGET_SCALE[effectiveFlowPerfLevel]))
@@ -2638,17 +2634,15 @@ export function EnergyControlTower() {
       const consumptionWhPerMinute = currentTotalPowerConsumption
       const netWhPerMinute = productionWhPerMinute - consumptionWhPerMinute
       const netEnergy = netWhPerMinute * SIMULATED_MINUTES_PER_TICK
-      const locallyDeliveredConsumptionWh = Math.max(
-        0,
-        Math.min(consumptionWhPerMinute, productionWhPerMinute + currentStoredWatts),
-      )
-      const marketDeliveredConsumptionWh = simulationMarketUnlocked
-        ? Math.max(0, consumptionWhPerMinute - locallyDeliveredConsumptionWh)
-        : 0
-      const deliveredConsumptionWh = locallyDeliveredConsumptionWh + marketDeliveredConsumptionWh
-      const consumptionSatisfactionRate = consumptionWhPerMinute > 0
-        ? Math.min(1, deliveredConsumptionWh / consumptionWhPerMinute)
-        : 0
+      const demandWh = consumptionWhPerMinute * SIMULATED_MINUTES_PER_TICK
+      const { servedWh } = dispatch({
+        productionWh: productionWhPerMinute * SIMULATED_MINUTES_PER_TICK,
+        demandWh,
+        storedWh: currentStoredWatts,
+        capacityWh: currentStorageCapacity,
+        gridConnected: simulationMarketUnlocked,
+      })
+      const consumptionSatisfactionRate = demandWh > 0 ? Math.min(1, servedWh / demandWh) : 0
       const effectiveConsumerRevenue = currentTotalConsumerRevenue * consumptionSatisfactionRate * SIMULATED_MINUTES_PER_TICK
 
       // Passive cash flow: sell surplus automatically. Deficits can be sourced from the market without charging the player.
