@@ -17,7 +17,7 @@ const result = dispatch(evening)
 console.log(result.servedWh, result.unservedWh) // 600 200
 ```
 
-Pass the returned `storedWh` into the next call. The function keeps no internal state. See [example.mjs](example.mjs) for a complete sequence and the [repository guide](https://github.com/efongue/energyflux#use-the-module-in-another-project) for installation.
+Pass the returned `storedWh` into the next call. The function keeps no internal state. See [example.mjs](https://github.com/efongue/energyflux/blob/main/src/core/example.mjs) for a complete sequence and the [repository guide](https://github.com/efongue/energyflux#use-the-module-in-another-project) for installation.
 
 ## Dispatch rules
 

@@ -1,19 +1,39 @@
 # EnergyFlux
 
-[Play EnergyFlux](https://energyflux.vercel.app) · [Simulation API](src/core/README.md) · [Contribute](CONTRIBUTING.md)
+**How much of a city's evening demand can a battery cover after sunset?** Play with the grid in your browser or test your own numbers with the TypeScript engine.
 
-EnergyFlux is a French-language browser game about balancing a city's electricity supply. Click the central hub to generate energy, expand production and storage, then trade surplus on the market. The game began at an energy hackathon in 2026.
+[Play in French](https://energyflux.vercel.app) · [Watch the grid in motion](docs/grid.gif) · [Explore the API](src/core/README.md) · [Contribute](CONTRIBUTING.md)
 
-The game uses a small [TypeScript module](src/core/dispatch.ts) to calculate battery flow and how much demand can be met. You can run that calculation without React, a browser or a backend.
+[![EnergyFlux demo showing generators, battery storage and electricity flowing to the city](docs/demo.png)](https://energyflux.vercel.app)
+
+## Start with the grid
+
+Choose **Mode Démo** to watch energy move between generators, storage and consumers. In **Mode Jeu**, click **Nœud central** to generate 10 Wh, then choose **Vendre le surplus** to sell your first charge.
+
+EnergyFlux started at a 2026 energy hackathon. The game uses React and PixiJS. Its [simulation engine](src/core/dispatch.ts) runs independently with no runtime dependencies.
 
 ## Try the simulation
 
-Use Node.js 24 and npm. From a fresh checkout, run
+Install the [v0.1.0 release](https://github.com/efongue/energyflux/releases/tag/v0.1.0) in a Node.js project.
 
 ```sh
-git clone https://github.com/efongue/energyflux.git
-cd energyflux
-node --input-type=module -e "import { dispatch } from './src/core/dispatch.ts'; console.log(dispatch({ productionWh: 100, demandWh: 800, storedWh: 500, capacityWh: 500, gridConnected: false }))"
+npm install https://github.com/efongue/energyflux/releases/download/v0.1.0/efongue-energyflux-core-0.1.0.tgz
+```
+
+Save this as `evening.mjs` and run `node evening.mjs`.
+
+```js
+import { dispatch } from '@efongue/energyflux-core'
+
+const evening = dispatch({
+  productionWh: 100,
+  demandWh: 800,
+  storedWh: 500,
+  capacityWh: 500,
+  gridConnected: false,
+})
+
+console.log(evening.servedWh, evening.unservedWh) // 600 200
 ```
 
 A 500 Wh battery and 100 Wh of generation cover 600 Wh of an 800 Wh load. The remaining 200 Wh go unserved. Set `gridConnected` to `true` to import those 200 Wh.
@@ -27,7 +47,11 @@ The [complete example](src/core/example.mjs) starts with an empty battery and co
 
 ## Run the game locally
 
+Use Node.js 24 and npm.
+
 ```sh
+git clone https://github.com/efongue/energyflux.git
+cd energyflux
 npm ci
 npm run dev
 ```

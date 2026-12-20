@@ -8,11 +8,26 @@
     "types": "./dist/dispatch.d.ts",
     "import": "./dist/dispatch.js"
   },
-  "files": ["dist/dispatch.js", "dist/dispatch.d.ts", "dispatch.ts", "example.mjs"],
+  "files": [
+    "dist/dispatch.js",
+    "dist/dispatch.d.ts",
+    "dispatch.ts",
+    "example.mjs"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/efongue/energyflux.git",
     "directory": "src/core"
   },
-  "private": true
+  "homepage": "https://github.com/efongue/energyflux/tree/main/src/core",
+  "keywords": [
+    "energy",
+    "simulation",
+    "battery",
+    "grid",
+    "typescript"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }
