@@ -1,0 +1,30 @@
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run pack:core
+      - name: Run the example outside the game
+        run: |
+          cp src/core/example.mjs "$RUNNER_TEMP/"
+          npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund ./efongue-energyflux-core-*.tgz
+          node "$RUNNER_TEMP/example.mjs"
