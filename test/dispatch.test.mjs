@@ -54,3 +54,19 @@ test('rejects invalid quantities, overfilled storage and ambiguous grid flags', 
   assert.throws(() => dispatch({ ...base, storedWh: 6 }), RangeError)
   assert.throws(() => dispatch({ ...base, gridConnected: 'false' }), TypeError)
 })
+
+test('partial cycles use stored energy before relying on the grid or shedding demand', () => {
+  for (const gridConnected of [true, false]) {
+    let storedWh = 0
+    for (const [productionWh, demandWh, remainingWh] of [
+      [3, 1, 2], [1, 1.5, 1.5], [2, 0, 3.5], [0.5, 4, 0],
+    ]) {
+      const flow = dispatch({ productionWh, demandWh, storedWh, capacityWh: 5, gridConnected })
+      assert.deepEqual(flow, {
+        servedWh: demandWh, unservedWh: 0, importedWh: 0, exportedWh: 0,
+        curtailedWh: 0, storedWh: remainingWh,
+      })
+      storedWh = flow.storedWh
+    }
+  }
+})
